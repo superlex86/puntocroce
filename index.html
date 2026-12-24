@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🪡 Punto Croce Web</title>
+  <meta name="theme-color" content="#2563eb">
+  <title>Punto Croce Web</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -146,9 +150,13 @@
   <footer id="mainFooter">
     <span class="wip-badge">🚧 App in costruzione</span>
     <span class="footer-divider">•</span>
-    <p>&copy; 2026 Alessio Zanni. Rilasciato sotto licenza MIT.</p>
+    <p><span id="appVersion"></span> &copy; 2026 Alessio Zanni. Rilasciato sotto licenza MIT.</p>
   </footer>
 
+  <script src="app-config.js"></script>
+  <script>
+    document.getElementById('appVersion').textContent = `Versione ${APP_VERSION} •`;
+  </script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="js/editor.js"></script>
@@ -204,7 +212,18 @@
     </div>
   </div>
 
-
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js', {
+          scope: './',
+          updateViaCache: 'none'
+        }).catch((error) => {
+          console.error('Registrazione service worker non riuscita:', error);
+        });
+      });
+    }
+  </script>
 
 </body>
 </html>

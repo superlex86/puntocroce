@@ -1,4 +1,4 @@
-# 🪡 Punto Croce Web
+# Punto Croce Web
 
 Un'applicazione web leggera, moderna e totalmente client-side per creare, modificare e convertire immagini in schemi per punto croce con tavolozza colori DMC.
 
@@ -27,11 +27,23 @@ Il progetto è ottimizzato per essere ospitato gratuitamente su **GitHub Pages**
   * **Immagine `.png`**: Esportazione dell'anteprima grafica ad alta fedeltà.
   * **Documento `.pdf`**: Generazione di un documento A4 professionale contenente l'immagine dello schema in alta risoluzione e una legenda compattata a 2 colonne dei filati DMC usati (con codici, nomi e conteggio punti totali).
 * **100% Client-Side**: Nessun server backend o database richiesto. Funziona interamente nel browser.
+* **Installabile e utilizzabile offline (PWA)**: L'interfaccia e l'editor vengono memorizzati nella cache del browser; lo schema continua a essere salvato localmente.
+
+### Installazione e uso offline
+
+Apri il sito tramite HTTPS (GitHub Pages lo fornisce automaticamente) e usa il comando **Installa app** del browser, oppure **Aggiungi alla schermata Home** su mobile. Dopo la prima visita, l'interfaccia principale è disponibile anche senza connessione.
+
+Google Drive e la generazione PDF dipendono da servizi/librerie online e potrebbero non essere disponibili offline. La versione PWA si trova in `app-config.js`: incrementa `APP_VERSION` a ogni aggiornamento per creare una nuova cache e sostituire quella precedente.
 
 ## 📁 Struttura del Progetto
 
 ```text
 index.html            # Interfaccia utente principale e finestre modali
+app-config.js         # Versione app usata nel footer e nella cache PWA
+manifest.webmanifest  # Metadati per installazione della PWA
+service-worker.js     # Cache offline con versione derivata da APP_VERSION
+icons/
+  icon.svg            # Icona della PWA
 css/
   style.css           # Stili UI, layout responsive, righelli e modali
 js/

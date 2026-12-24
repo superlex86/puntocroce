@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Punto Croce Web",
+  "short_name": "Punto Croce",
+  "description": "Crea, modifica e converti schemi per il punto croce.",
+  "lang": "it-IT",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f5f7",
+  "theme_color": "#2563eb",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
