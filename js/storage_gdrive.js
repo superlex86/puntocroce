@@ -33,7 +33,8 @@ async function uploadToGoogleDrive(accessToken) {
     gridWidth: gridWidth,
     gridHeight: gridHeight,
     cellSize: cellSize,
-    gridData: gridData
+    gridData: gridData,
+    backstitchSegments: backstitchSegments
   };
   const fileContent = JSON.stringify(projectData);
   const file = new Blob([fileContent], { type: 'application/json' });

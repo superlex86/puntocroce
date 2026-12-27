@@ -116,6 +116,26 @@
     <div class="section">
       <button class="action-btn secondary" style="margin-top: 6px;" onclick="openHelpModal()">❓ Guida</button>
     </div>
+
+    <div class="section">
+      <label>Punto scritto</label>
+      <div class="backstitch-tool-grid" role="group" aria-label="Strumenti punto scritto">
+        <button id="crossToolBtn" type="button" class="tool-btn active" onclick="setActiveTool('cross')" aria-pressed="true">✕ Punto croce</button>
+        <button id="backstitchToolBtn" type="button" class="tool-btn" onclick="setActiveTool('backstitch')" aria-pressed="false">╱ Disegna</button>
+        <button id="backstitchEraseBtn" type="button" class="tool-btn" onclick="setActiveTool('backstitchErase')" aria-pressed="false">⌫ Cancella</button>
+      </div>
+
+      <label for="backstitchTextInput">Testo sulla tela</label>
+      <input id="backstitchTextInput" class="text-tool-input" type="text" maxlength="40" placeholder="Es. CASA, 2026">
+      <div class="text-position-grid">
+        <label for="backstitchXInput">X <input id="backstitchXInput" type="number" min="0" max="200" value="2"></label>
+        <label for="backstitchYInput">Y <input id="backstitchYInput" type="number" min="0" max="200" value="2"></label>
+      </div>
+      <button type="button" class="action-btn secondary" onclick="insertBackstitchText()">⌨️ Inserisci testo</button>
+      <button type="button" class="action-btn secondary" onclick="beginTextPlacementFromCanvas()">📍 Posiziona testo con clic</button>
+      <button type="button" class="action-btn secondary" onclick="clearBackstitchSegments()">🧹 Cancella tutto il punto scritto</button>
+      <small>Clic sulla tela può posizionare il testo: usa «Posiziona testo con clic» e poi scegli il punto di partenza.</small>
+    </div>
   </aside>
 
   <!-- Modal Informativa per Conversione Foto -->

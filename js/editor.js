@@ -6,6 +6,11 @@ let selectedColor = '#000000';
 let canvasBackgroundColor = '#FFFFFF';
 let renderStyle = 'square';
 let gridData = {};
+let backstitchSegments = [];
+let activeTool = 'cross';
+let backstitchDragStart = null;
+let backstitchDragCurrent = null;
+let textPlacementPending = false;
 
 const AUTOSAVE_KEY = 'punto_croce_autosave';
 const THEME_KEY = 'punto_croce_theme';
@@ -126,6 +131,8 @@ function proceedWithNewSchema() {
   canvasBackgroundColor = '#FFFFFF';
   renderStyle = 'square';
   gridData = {};
+  backstitchSegments = [];
+  setActiveTool('cross');
   schemaName = getNextSchemaName();
   schemaNameWasRenamed = false;
   isDirty = false;
@@ -210,6 +217,7 @@ function autoSaveToLocalStorage() {
     canvasBackgroundColor: canvasBackgroundColor,
     renderStyle: renderStyle,
     gridData: gridData,
+    backstitchSegments: backstitchSegments,
     updatedAt: new Date().toISOString()
   };
   isDirty = true;
@@ -256,6 +264,10 @@ function restoreFromLocalStorage() {
     gridWidth = state.gridWidth;
     gridHeight = state.gridHeight;
     gridData = state.gridData;
+    backstitchSegments = Array.isArray(state.backstitchSegments)
+      ? state.backstitchSegments.filter(isValidBackstitchSegment)
+      : [];
+
     if (typeof state.schemaName === 'string' && state.schemaName.trim()) schemaName = state.schemaName.trim();
     schemaNameWasRenamed = state.schemaNameWasRenamed === true;
     isDirty = state.hasUnexportedChanges !== false;
@@ -365,6 +377,32 @@ function drawGrid() {
       ctx.fillRect(RULER_SIZE + (x * cellSize), RULER_SIZE + (y * cellSize), cellSize, cellSize);
     }
   }
+
+  // 2b. Punto scritto (segmenti indipendenti dai punti croce)
+  ctx.lineWidth = Math.max(2, Math.round(cellSize * 0.18));
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(RULER_SIZE, RULER_SIZE, gridPixelWidth, gridPixelHeight);
+  ctx.clip();
+  backstitchSegments.forEach((segment) => {
+    ctx.strokeStyle = segment.color;
+    ctx.beginPath();
+    ctx.moveTo(RULER_SIZE + (segment.x1 * cellSize), RULER_SIZE + (segment.y1 * cellSize));
+    ctx.lineTo(RULER_SIZE + (segment.x2 * cellSize), RULER_SIZE + (segment.y2 * cellSize));
+    ctx.stroke();
+  });
+  if (backstitchDragStart && backstitchDragCurrent) {
+    ctx.strokeStyle = selectedColor;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(RULER_SIZE + (backstitchDragStart.x * cellSize), RULER_SIZE + (backstitchDragStart.y * cellSize));
+    ctx.lineTo(RULER_SIZE + (backstitchDragCurrent.x * cellSize), RULER_SIZE + (backstitchDragCurrent.y * cellSize));
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
 
   // 3. Linee Griglia
   ctx.lineWidth = 1;
@@ -501,6 +539,10 @@ function resizeGridFromInput() {
   if (w >= 10 && h >= 10 && w <= 200 && h <= 200 && (w * h) <= 10000) {
     gridWidth = w;
     gridHeight = h;
+    backstitchSegments = backstitchSegments.filter((segment) =>
+      segment.x1 >= 0 && segment.x1 <= gridWidth && segment.y1 >= 0 && segment.y1 <= gridHeight &&
+      segment.x2 >= 0 && segment.x2 <= gridWidth && segment.y2 >= 0 && segment.y2 <= gridHeight
+    );
     initCanvas();
     autoSaveToLocalStorage();
   } else {
@@ -511,6 +553,7 @@ function resizeGridFromInput() {
 function clearGrid() {
   if (confirm('Sei sicuro di voler svuotare l\'intera griglia?')) {
     gridData = {};
+    backstitchSegments = [];
     localStorage.removeItem(AUTOSAVE_KEY);
     isDirty = false;
     drawGrid();
@@ -535,24 +578,110 @@ document.getElementById('schemaNameInput').addEventListener('change', (e) => {
   updateSchemaName(e.target.value);
 });
 
-canvas.addEventListener('click', (e) => {
+function getCanvasGridPoint(event) {
   const rect = canvas.getBoundingClientRect();
-  const clickX = e.clientX - rect.left;
-  const clickY = e.clientY - rect.top;
+  const canvasX = event.clientX - rect.left;
+  const canvasY = event.clientY - rect.top;
+  const gridX = (canvasX - (RULER_SIZE * currentZoom)) / (cellSize * currentZoom);
+  const gridY = (canvasY - (RULER_SIZE * currentZoom)) / (cellSize * currentZoom);
+  return {
+    x: Math.max(0, Math.min(gridWidth, Math.round(gridX))),
+    y: Math.max(0, Math.min(gridHeight, Math.round(gridY))),
+    inside: gridX >= 0 && gridX <= gridWidth && gridY >= 0 && gridY <= gridHeight
+  };
+}
 
-  // Sottraiamo il margine del righello scalato con lo zoom
-  const x = Math.floor((clickX - (RULER_SIZE * currentZoom)) / (cellSize * currentZoom));
-  const y = Math.floor((clickY - (RULER_SIZE * currentZoom)) / (cellSize * currentZoom));
-
-  if (x >= 0 && x < gridWidth && y >= 0 && y < gridHeight) {
-    gridData[`${x},${y}`] = selectedColor;
+function eraseBackstitchAt(point) {
+  const tolerance = 0.35;
+  const before = backstitchSegments.length;
+  backstitchSegments = backstitchSegments.filter((segment) => {
+    const dx = segment.x2 - segment.x1;
+    const dy = segment.y2 - segment.y1;
+    const lengthSquared = (dx * dx) + (dy * dy);
+    if (lengthSquared === 0) return true;
+    const t = Math.max(0, Math.min(1, ((point.x - segment.x1) * dx + (point.y - segment.y1) * dy) / lengthSquared));
+    const nearestX = segment.x1 + (t * dx);
+    const nearestY = segment.y1 + (t * dy);
+    const distance = Math.hypot(point.x - nearestX, point.y - nearestY);
+    return distance > tolerance;
+  });
+  if (backstitchSegments.length !== before) {
     drawGrid();
     autoSaveToLocalStorage();
   }
+}
+
+canvas.addEventListener('pointerdown', (event) => {
+  if (event.button !== undefined && event.button !== 0) return;
+  const point = getCanvasGridPoint(event);
+  if (!point.inside) return;
+
+  if (textPlacementPending) {
+    insertBackstitchTextAt(point.x, point.y);
+    return;
+  }
+
+  if (activeTool === 'cross') {
+    const rect = canvas.getBoundingClientRect();
+    const canvasX = event.clientX - rect.left;
+    const canvasY = event.clientY - rect.top;
+    const cellX = Math.floor((canvasX - (RULER_SIZE * currentZoom)) / (cellSize * currentZoom));
+    const cellY = Math.floor((canvasY - (RULER_SIZE * currentZoom)) / (cellSize * currentZoom));
+    if (cellX >= 0 && cellX < gridWidth && cellY >= 0 && cellY < gridHeight) {
+      gridData[`${cellX},${cellY}`] = selectedColor;
+      drawGrid();
+      autoSaveToLocalStorage();
+    }
+    return;
+  }
+
+  if (activeTool === 'backstitchErase') {
+    eraseBackstitchAt(point);
+    return;
+  }
+
+  if (activeTool === 'backstitch') {
+    backstitchDragStart = { x: point.x, y: point.y };
+    backstitchDragCurrent = { x: point.x, y: point.y };
+    canvas.setPointerCapture?.(event.pointerId);
+  }
+});
+
+canvas.addEventListener('pointermove', (event) => {
+  if (activeTool !== 'backstitch' || !backstitchDragStart) return;
+  const point = getCanvasGridPoint(event);
+  backstitchDragCurrent = point.inside ? { x: point.x, y: point.y } : backstitchDragCurrent;
+  drawGrid();
+});
+
+canvas.addEventListener('pointerup', (event) => {
+  if (activeTool !== 'backstitch' || !backstitchDragStart) return;
+  const point = getCanvasGridPoint(event);
+  const end = point.inside ? point : backstitchDragCurrent;
+  if (end && (end.x !== backstitchDragStart.x || end.y !== backstitchDragStart.y)) {
+    backstitchSegments.push({
+      x1: backstitchDragStart.x,
+      y1: backstitchDragStart.y,
+      x2: end.x,
+      y2: end.y,
+      color: selectedColor
+    });
+    autoSaveToLocalStorage();
+  }
+  backstitchDragStart = null;
+  backstitchDragCurrent = null;
+  canvas.releasePointerCapture?.(event.pointerId);
+  drawGrid();
+});
+
+canvas.addEventListener('pointercancel', () => {
+  backstitchDragStart = null;
+  backstitchDragCurrent = null;
+  drawGrid();
 });
 
 window.addEventListener('beforeunload', (e) => {
-  if (isDirty && Object.keys(gridData).length > 0) {
+  if (isDirty && (Object.keys(gridData).length > 0 || backstitchSegments.length > 0)) {
     e.preventDefault();
     e.returnValue = '';
   }
@@ -626,3 +755,161 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 });
+
+function setActiveTool(tool) {
+  activeTool = tool;
+  textPlacementPending = false;
+  const tools = {
+    cross: document.getElementById('crossToolBtn'),
+    backstitch: document.getElementById('backstitchToolBtn'),
+    backstitchErase: document.getElementById('backstitchEraseBtn')
+  };
+  Object.entries(tools).forEach(([name, element]) => {
+    if (!element) return;
+    const active = name === tool;
+    element.classList.toggle('active', active);
+    element.setAttribute('aria-pressed', String(active));
+  });
+  if (canvas) canvas.style.cursor = tool === 'cross' ? 'crosshair' : 'cell';
+}
+
+function isValidBackstitchSegment(segment) {
+  return segment && typeof segment === 'object' &&
+    ['x1', 'y1', 'x2', 'y2'].every((key) => Number.isFinite(segment[key])) &&
+    /^#[0-9a-f]{6}$/i.test(segment.color || '');
+}
+
+function clearBackstitchSegments() {
+  if (backstitchSegments.length > 0 && !confirm('Cancellare tutti i tratti del punto scritto?')) return;
+  backstitchSegments = [];
+  textPlacementPending = false;
+  drawGrid();
+  autoSaveToLocalStorage();
+}
+
+const BACKSTITCH_ALPHABET = {
+  'A': ['01110','10001','10001','11111','10001','10001','10001'],
+  'B': ['11110','10001','10001','11110','10001','10001','11110'],
+  'C': ['01111','10000','10000','10000','10000','10000','01111'],
+  'D': ['11110','10001','10001','10001','10001','10001','11110'],
+  'E': ['11111','10000','10000','11110','10000','10000','11111'],
+  'F': ['11111','10000','10000','11110','10000','10000','10000'],
+  'G': ['01111','10000','10000','10111','10001','10001','01111'],
+  'H': ['10001','10001','10001','11111','10001','10001','10001'],
+  'I': ['11111','00100','00100','00100','00100','00100','11111'],
+  'J': ['00111','00010','00010','00010','10010','10010','01100'],
+  'K': ['10001','10010','10100','11000','10100','10010','10001'],
+  'L': ['10000','10000','10000','10000','10000','10000','11111'],
+  'M': ['10001','11011','10101','10101','10001','10001','10001'],
+  'N': ['10001','11001','10101','10011','10001','10001','10001'],
+  'O': ['01110','10001','10001','10001','10001','10001','01110'],
+  'P': ['11110','10001','10001','11110','10000','10000','10000'],
+  'Q': ['01110','10001','10001','10001','10101','10010','01101'],
+  'R': ['11110','10001','10001','11110','10100','10010','10001'],
+  'S': ['01111','10000','10000','01110','00001','00001','11110'],
+  'T': ['11111','00100','00100','00100','00100','00100','00100'],
+  'U': ['10001','10001','10001','10001','10001','10001','01110'],
+  'V': ['10001','10001','10001','10001','10001','01010','00100'],
+  'W': ['10001','10001','10001','10101','10101','10101','01010'],
+  'X': ['10001','10001','01010','00100','01010','10001','10001'],
+  'Y': ['10001','10001','01010','00100','00100','00100','00100'],
+  'Z': ['11111','00001','00010','00100','01000','10000','11111'],
+  '0': ['01110','10001','10011','10101','11001','10001','01110'],
+  '1': ['00100','01100','00100','00100','00100','00100','01110'],
+  '2': ['01110','10001','00001','00010','00100','01000','11111'],
+  '3': ['11110','00001','00001','01110','00001','00001','11110'],
+  '4': ['10010','10010','10010','11111','00010','00010','00010'],
+  '5': ['11111','10000','10000','11110','00001','00001','11110'],
+  '6': ['01110','10000','10000','11110','10001','10001','01110'],
+  '7': ['11111','00001','00010','00100','01000','01000','01000'],
+  '8': ['01110','10001','10001','01110','10001','10001','01110'],
+  '9': ['01110','10001','10001','01111','00001','00001','01110'],
+  ' ': ['00000','00000','00000','00000','00000','00000','00000'],
+  '.': ['00000','00000','00000','00000','00000','01100','01100'],
+  ',': ['00000','00000','00000','00000','01100','01100','01000'],
+  '-': ['00000','00000','00000','11111','00000','00000','00000'],
+  '_': ['00000','00000','00000','00000','00000','00000','11111'],
+  ':': ['00000','01100','01100','00000','01100','01100','00000'],
+  '!': ['00100','00100','00100','00100','00100','00000','00100'],
+  '?': ['01110','10001','00001','00110','00100','00000','00100']
+};
+
+function addMatrixSegments(matrix, offsetX, offsetY) {
+  const segments = [];
+  for (let y = 0; y < matrix.length; y++) {
+    for (let x = 0; x < 5; x++) {
+      if (matrix[y][x] !== '1') continue;
+      const px = offsetX + x;
+      const py = offsetY + y;
+
+      if (px < gridWidth && py < gridHeight) {
+        if (x === 0 || matrix[y][x - 1] !== '1') {
+          segments.push({ x1: px, y1: py, x2: px + 1, y2: py, color: selectedColor });
+        }
+        if (y === 0 || matrix[y - 1][x] !== '1') {
+          segments.push({ x1: px, y1: py, x2: px, y2: py + 1, color: selectedColor });
+        }
+        if (x === 4 || matrix[y][x + 1] !== '1') {
+          segments.push({ x1: px + 1, y1: py, x2: px + 1, y2: py + 1, color: selectedColor });
+        }
+        if (y === 6 || matrix[y + 1][x] !== '1') {
+          segments.push({ x1: px, y1: py + 1, x2: px + 1, y2: py + 1, color: selectedColor });
+        }
+      }
+    }
+  }
+  return segments;
+}
+
+function insertBackstitchTextAt(originX, originY) {
+  const textInput = document.getElementById('backstitchTextInput');
+  const text = (textInput ? textInput.value : '').trim().toUpperCase();
+  if (!text) {
+    alert('Inserisci il testo da posizionare sulla tela.');
+    return;
+  }
+
+  const xInput = document.getElementById('backstitchXInput');
+  const yInput = document.getElementById('backstitchYInput');
+  if (xInput) xInput.value = originX;
+  if (yInput) yInput.value = originY;
+
+  let cursor = originX;
+  text.split('').forEach((character) => {
+    const matrix = BACKSTITCH_ALPHABET[character];
+    if (matrix) {
+      cursor += matrix.length > 0 ? 0 : 6;
+      backstitchSegments.push(...addMatrixSegments(matrix, cursor, originY));
+    }
+    cursor += 6;
+  });
+
+  backstitchSegments = backstitchSegments.filter((segment) =>
+    segment.x1 >= 0 && segment.x1 <= gridWidth && segment.y1 >= 0 && segment.y1 <= gridHeight &&
+    segment.x2 >= 0 && segment.x2 <= gridWidth && segment.y2 >= 0 && segment.y2 <= gridHeight
+  );
+  textPlacementPending = false;
+  drawGrid();
+  autoSaveToLocalStorage();
+}
+
+function insertBackstitchText() {
+  const xInput = document.getElementById('backstitchXInput');
+  const yInput = document.getElementById('backstitchYInput');
+  const originX = Number.parseInt(xInput ? xInput.value : '2', 10);
+  const originY = Number.parseInt(yInput ? yInput.value : '2', 10);
+  if (!Number.isInteger(originX) || !Number.isInteger(originY) || originX < 0 || originY < 0) {
+    alert('Coordinate testo non valide.');
+    return;
+  }
+  insertBackstitchTextAt(originX, originY);
+}
+
+function beginTextPlacementFromCanvas() {
+  if (!document.getElementById('backstitchTextInput')?.value.trim()) {
+    alert('Inserisci prima il testo da posizionare.');
+    return;
+  }
+  textPlacementPending = true;
+  updateProjectStatus('Clicca sulla tela per posizionare il testo');
+}

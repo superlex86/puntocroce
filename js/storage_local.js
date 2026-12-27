@@ -169,7 +169,8 @@ async function exportProjectToLocal() {
     gridWidth: gridWidth,
     gridHeight: gridHeight,
     cellSize: cellSize,
-    gridData: gridData
+    gridData: gridData,
+    backstitchSegments: backstitchSegments
   };
 
   const jsonStr = JSON.stringify(projectData, null, 2);
@@ -229,6 +230,9 @@ function importProjectFromLocal(event) {
         gridWidth = w;
         gridHeight = h;
         gridData = data;
+        backstitchSegments = Array.isArray(projectData.backstitchSegments)
+          ? projectData.backstitchSegments.filter(isValidBackstitchSegment)
+          : [];
         if (typeof projectData.title === 'string' && projectData.title.trim()) {
           schemaName = projectData.title.trim();
           schemaNameWasRenamed = !/^Schema \d+$/.test(schemaName);
