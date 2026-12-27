@@ -120,7 +120,7 @@
 
   <!-- Modal Informativa per Conversione Foto -->
   <div id="imageConverterModal" class="modal" style="display: none;">
-    <div class="modal-content">
+    <div class="modal-content image-converter-modal">
       <div class="modal-header">
         <h2>📷 Converti Foto in Schema Punto Croce</h2>
         <button class="modal-close" onclick="closeImageConverterModal()">✕</button>
@@ -138,10 +138,35 @@
           <li>Usa <strong>immagini semplici</strong> con pochi colori ben definiti</li>
           <li>Evita foto sfumate o con molte sfumature di colore</li>
         </ul>
+        <div class="image-converter-options">
+          <h3>Scegli una foto</h3>
+          <button class="image-source-btn" type="button" onclick="proceedWithImageConversion()">
+            <span aria-hidden="true">📁</span>
+            <span><strong>Scegli dal computer</strong><small>Seleziona una foto dal tuo dispositivo</small></span>
+          </button>
+          <h3 class="image-examples-heading">Oppure prova un esempio</h3>
+          <div class="image-examples-grid">
+            <button class="image-example-btn" type="button" onclick="convertExampleImage('images/casa.png')" aria-label="Converti l'esempio Casa">
+              <img src="images/casa.png" alt="">
+              <span>Casa</span>
+            </button>
+            <button class="image-example-btn" type="button" onclick="convertExampleImage('images/fiori.png')" aria-label="Converti l'esempio Fiori">
+              <img src="images/fiori.png" alt="">
+              <span>Fiori</span>
+            </button>
+            <button class="image-example-btn" type="button" onclick="convertExampleImage('images/gatto.png')" aria-label="Converti l'esempio Gatto">
+              <img src="images/gatto.png" alt="">
+              <span>Gatto</span>
+            </button>
+            <button class="image-example-btn" type="button" onclick="convertExampleImage('images/volpe.png')" aria-label="Converti l'esempio Volpe">
+              <img src="images/volpe.png" alt="">
+              <span>Volpe</span>
+            </button>
+          </div>
+        </div>
       </div>
       <div class="modal-footer">
         <button class="action-btn secondary" onclick="closeImageConverterModal()">Chiudi</button>
-        <button class="action-btn" onclick="proceedWithImageConversion()">Procedi</button>
       </div>
     </div>
   </div>

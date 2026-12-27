@@ -12,6 +12,10 @@ const APP_SHELL = [
   './js/image_converter.js',
   './js/storage_local.js',
   './js/storage_gdrive.js',
+  './images/casa.png',
+  './images/fiori.png',
+  './images/gatto.png',
+  './images/volpe.png',
   './icons/icon.svg'
 ];
 

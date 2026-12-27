@@ -432,6 +432,10 @@ a {
   flex-direction: column;
 }
 
+.image-converter-modal {
+  max-width: 680px;
+}
+
 .modal-header {
   padding: 20px;
   border-bottom: 1px solid var(--ui-border);
@@ -495,6 +499,103 @@ a {
   display: flex;
   gap: 12px;
   justify-content: flex-end;
+}
+
+.image-converter-options {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ui-border);
+}
+
+.image-converter-options h3 {
+  margin-bottom: 10px;
+  color: var(--ui-text);
+  font-size: 0.95rem;
+}
+
+.image-source-btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  background: var(--ui-surface-muted);
+  color: var(--ui-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.image-source-btn > span:first-child {
+  font-size: 1.5rem;
+}
+
+.image-source-btn strong,
+.image-source-btn small {
+  display: block;
+}
+
+.image-source-btn small {
+  margin-top: 3px;
+  color: var(--ui-text-muted);
+  font-size: 0.8rem;
+}
+
+.image-examples-heading {
+  margin-top: 18px;
+}
+
+.image-examples-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.image-example-btn {
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  background: var(--ui-surface-muted);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, transform 120ms ease;
+}
+
+.image-example-btn img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: 6px;
+  border-radius: 5px;
+  background: var(--ui-surface);
+  object-fit: contain;
+}
+
+.image-source-btn:hover,
+.image-example-btn:hover {
+  border-color: #2563eb;
+  background: var(--ui-hover);
+}
+
+.image-example-btn:hover {
+  transform: translateY(-2px);
+}
+
+.image-source-btn:focus-visible,
+.image-example-btn:focus-visible {
+  outline: 3px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .image-examples-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 :root[data-theme="dark"] #helpModal hr {
