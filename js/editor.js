@@ -8,6 +8,7 @@ let renderStyle = 'square';
 let gridData = {};
 
 const AUTOSAVE_KEY = 'punto_croce_autosave';
+const THEME_KEY = 'punto_croce_theme';
 const PROJECT_NAME = 'Schema';
 const DEFAULT_SCHEMA_PREFIX = `${PROJECT_NAME} `;
 let schemaName = `${DEFAULT_SCHEMA_PREFIX}1`;
@@ -18,6 +19,46 @@ const RULER_SIZE = 25; // Spazio in pixel per i righelli in alto e a sinistra
 function updateProjectStatus(status) {
   const statusElement = document.getElementById('projectStatus');
   if (statusElement) statusElement.textContent = status;
+}
+
+function applyTheme(theme) {
+  const isDark = theme === 'dark';
+  document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+
+  const toggle = document.getElementById('themeToggleBtn');
+  if (toggle) {
+    const action = isDark ? 'Attiva tema chiaro' : 'Attiva tema scuro';
+    toggle.textContent = isDark ? '☀️' : '🌙';
+    toggle.setAttribute('aria-label', 'Tema scuro');
+    toggle.setAttribute('title', action);
+    toggle.setAttribute('aria-pressed', String(isDark));
+  }
+
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = isDark ? '#111827' : '#2563eb';
+}
+
+function initializeTheme() {
+  let savedTheme = 'light';
+  try {
+    savedTheme = localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+  } catch (e) {
+    console.warn('Preferenza del tema non disponibile', e);
+  }
+
+  applyTheme(savedTheme);
+  const toggle = document.getElementById('themeToggleBtn');
+  if (toggle) {
+    toggle.addEventListener('click', () => {
+      const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(nextTheme);
+      try {
+        localStorage.setItem(THEME_KEY, nextTheme);
+      } catch (e) {
+        console.warn('Impossibile salvare la preferenza del tema', e);
+      }
+    });
+  }
 }
 
 function getSafeFileName(extension) {
@@ -520,6 +561,7 @@ window.addEventListener('beforeunload', (e) => {
 window.addEventListener('resize', resetZoomFit);
 
 window.addEventListener('DOMContentLoaded', () => {
+  initializeTheme();
   renderPaletteSelect();
 
   if (restoreFromLocalStorage()) {
@@ -568,10 +610,19 @@ function closeHelpModal() {
 
 // Controllo prima visita all'avvio dell'applicazione
 document.addEventListener('DOMContentLoaded', () => {
-  const hasSeenHelp = localStorage.getItem('hasSeenHelp');
-  
+  let hasSeenHelp = true;
+  try {
+    hasSeenHelp = localStorage.getItem('hasSeenHelp') === 'true';
+  } catch (e) {
+    console.warn('Preferenza della guida non disponibile', e);
+  }
+
   if (!hasSeenHelp) {
     openHelpModal();
-    localStorage.setItem('hasSeenHelp', 'true');
+    try {
+      localStorage.setItem('hasSeenHelp', 'true');
+    } catch (e) {
+      console.warn('Impossibile salvare la preferenza della guida', e);
+    }
   }
 });

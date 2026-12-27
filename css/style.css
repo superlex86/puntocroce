@@ -1,3 +1,33 @@
+:root {
+  color-scheme: light;
+  --ui-background: #f4f5f7;
+  --ui-surface: #ffffff;
+  --ui-surface-muted: #f8fafc;
+  --ui-border: #e0e0e0;
+  --ui-border-soft: #f0f0f0;
+  --ui-text: #333333;
+  --ui-text-muted: #666666;
+  --ui-text-subtle: #777777;
+  --ui-input-border: #cccccc;
+  --ui-hover: #f0f0f0;
+  --ui-modal-list: #555555;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ui-background: #111827;
+  --ui-surface: #1f2937;
+  --ui-surface-muted: #273449;
+  --ui-border: #374151;
+  --ui-border-soft: #334155;
+  --ui-text: #f3f4f6;
+  --ui-text-muted: #cbd5e1;
+  --ui-text-subtle: #9ca3af;
+  --ui-input-border: #4b5563;
+  --ui-hover: #374151;
+  --ui-modal-list: #d1d5db;
+}
+
 * { 
   box-sizing: border-box; 
   margin: 0; 
@@ -9,7 +39,8 @@ html, body {
   height: 100%;
   overflow: hidden;
   font-family: system-ui, -apple-system, sans-serif; 
-  background: #f4f5f7; 
+  background: var(--ui-background);
+  color: var(--ui-text);
 }
 
 body { 
@@ -19,8 +50,8 @@ body {
 
 #mainHeader {
   height: 50px;
-  background: #ffffff;
-  border-bottom: 1px solid #e0e0e0;
+  background: var(--ui-surface);
+  border-bottom: 1px solid var(--ui-border);
   display: flex;
   align-items: center;
   padding: 0 12px;
@@ -33,7 +64,7 @@ body {
 
 .app-title {
   font-size: 1rem;
-  color: #333;
+  color: var(--ui-text);
   font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -48,9 +79,10 @@ body {
 .schema-name-input {
   width: 100%;
   padding: 6px 8px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--ui-input-border);
   border-radius: 4px;
-  color: #333;
+  color: var(--ui-text);
+  background: var(--ui-surface);
   font: inherit;
   font-size: 0.8rem;
 }
@@ -75,7 +107,7 @@ body {
   max-width: 34vw;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #666;
+  color: var(--ui-text-muted);
   font-size: 0.75rem;
 }
 
@@ -98,8 +130,8 @@ body {
   bottom: 28px;
   width: 280px;
   max-width: 85vw;
-  background: #ffffff;
-  border-right: 1px solid #e0e0e0;
+  background: var(--ui-surface);
+  border-right: 1px solid var(--ui-border);
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -117,32 +149,54 @@ body {
 
 .sidebar-header { 
   display: flex; 
-  justify-content: space-between; 
+  justify-content: flex-start;
   align-items: center; 
-  border-bottom: 1px solid #f0f0f0;
+  gap: 10px;
+  border-bottom: 1px solid var(--ui-border-soft);
   padding-bottom: 8px;
 }
 
+.sidebar-header h2 {
+  margin-right: auto;
+  color: var(--ui-text);
+}
+
+#themeToggleBtn,
 #closeSidebarBtn { 
   background: none; 
-  border: none; 
-  font-size: 1.2rem; 
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 1.1rem;
   cursor: pointer; 
-  color: #666; 
+  color: var(--ui-text-muted);
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+#themeToggleBtn:hover,
+#closeSidebarBtn:hover {
+  background: var(--ui-hover);
+}
+
+#themeToggleBtn:focus-visible,
+#closeSidebarBtn:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
 }
 
 .section { 
   display: flex; 
   flex-direction: column; 
   gap: 8px; 
-  border-bottom: 1px solid #f0f0f0; 
+  border-bottom: 1px solid var(--ui-border-soft);
   padding-bottom: 12px; 
 }
 
 label { 
   font-size: 0.8rem; 
   font-weight: 600; 
-  color: #666; 
+  color: var(--ui-text-muted);
 }
 
 .grid-size-inputs { 
@@ -154,7 +208,9 @@ label {
 .grid-size-inputs input { 
   width: 60px; 
   padding: 6px; 
-  border: 1px solid #ccc; 
+  border: 1px solid var(--ui-input-border);
+  color: var(--ui-text);
+  background: var(--ui-surface);
   border-radius: 4px; 
   text-align: center; 
 }
@@ -178,9 +234,10 @@ label {
   flex: 1; 
   padding: 8px; 
   border-radius: 6px; 
-  border: 1px solid #ccc; 
+  border: 1px solid var(--ui-input-border);
   font-size: 0.8rem; 
-  background: #fff; 
+  background: var(--ui-surface);
+  color: var(--ui-text);
   cursor: pointer; 
 }
 
@@ -279,7 +336,7 @@ canvas {
   display: flex; 
   gap: 6px; 
   z-index: 90; 
-  background: rgba(255,255,255,0.9); 
+  background: color-mix(in srgb, var(--ui-surface) 92%, transparent);
   padding: 4px; 
   border-radius: 8px; 
   box-shadow: 0 2px 10px rgba(0,0,0,0.15); 
@@ -288,8 +345,9 @@ canvas {
 .zoom-btn { 
   width: 32px; 
   height: 32px; 
-  border: 1px solid #ccc; 
-  background: #fff; 
+  border: 1px solid var(--ui-input-border);
+  background: var(--ui-surface);
+  color: var(--ui-text);
   border-radius: 6px; 
   font-weight: bold; 
   font-size: 0.9rem; 
@@ -299,21 +357,21 @@ canvas {
   justify-content: center; 
 }
 
-.zoom-btn:hover { background: #f0f0f0; }
+.zoom-btn:hover { background: var(--ui-hover); }
 
 
 #mainFooter {
   min-height: 28px;
   height: auto;
-  background: #ffffff;
-  border-top: 1px solid #e0e0e0;
+  background: var(--ui-surface);
+  border-top: 1px solid var(--ui-border);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
   font-size: 0.7rem;
-  color: #777;
+  color: var(--ui-text-subtle);
   z-index: 100;
   flex-shrink: 0;
   white-space: normal;
@@ -339,6 +397,14 @@ canvas {
   color: #ccc;
 }
 
+a {
+  color: #2563eb;
+}
+
+:root[data-theme="dark"] a {
+  color: #93c5fd;
+}
+
 
 /* Modal Styles */
 .modal {
@@ -355,7 +421,7 @@ canvas {
 }
 
 .modal-content {
-  background: #ffffff;
+  background: var(--ui-surface);
   border-radius: 8px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
   max-width: 500px;
@@ -368,7 +434,7 @@ canvas {
 
 .modal-header {
   padding: 20px;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--ui-border);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -377,7 +443,7 @@ canvas {
 .modal-header h2 {
   margin: 0;
   font-size: 1.2rem;
-  color: #333;
+  color: var(--ui-text);
 }
 
 .modal-close {
@@ -385,7 +451,7 @@ canvas {
   border: none;
   font-size: 1.5rem;
   cursor: pointer;
-  color: #999;
+  color: var(--ui-text-subtle);
   padding: 0;
   width: 30px;
   height: 30px;
@@ -395,7 +461,7 @@ canvas {
 }
 
 .modal-close:hover {
-  color: #333;
+  color: var(--ui-text);
 }
 
 .modal-body {
@@ -405,7 +471,7 @@ canvas {
 
 .modal-body p {
   margin: 12px 0;
-  color: #333;
+  color: var(--ui-text);
   font-size: 0.9rem;
   line-height: 1.5;
 }
@@ -418,17 +484,21 @@ canvas {
 
 .modal-body li {
   margin: 6px 0;
-  color: #555;
+  color: var(--ui-modal-list);
   font-size: 0.85rem;
   line-height: 1.4;
 }
 
 .modal-footer {
   padding: 16px 20px;
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid var(--ui-border);
   display: flex;
   gap: 12px;
   justify-content: flex-end;
+}
+
+:root[data-theme="dark"] #helpModal hr {
+  border-top-color: var(--ui-border);
 }
 
 /* Limita l'allargamento del titolo/form e permette lo scorrimento del testo a capo nello status */

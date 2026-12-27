@@ -16,6 +16,7 @@ Il progetto è ottimizzato per essere ospitato gratuitamente su **GitHub Pages**
   * **Quadratini pieni**: Anteprima a blocchi di colore pulita e uniforme.
   * **Croci colorate**: Visualizzazione realistica a crocette (spessore di linea a 3px e tratti arrotondati).
 * **Personalizzazione Tela di Sfondo**: Possibilità di impostare il colore della tela (Bianco, Giallo Chiaro, Grigio, Nero).
+* **Tema chiaro o scuro**: Pulsante Sole/Luna nella barra **Strumenti**. La preferenza viene ricordata localmente anche dopo aver chiuso e riaperto la pagina o la PWA; cambia solo l'interfaccia e non modifica tela, griglia o esportazioni.
 * **Tavolozza Filati DMC**: Selezione di colori reali DMC (29 tonalità) con codici identificativi, denominazione e anteprima (swatch).
 * **Convertitore Foto-Schema**: Carica un'immagine (posterizzazione automatica sul colore DMC più vicino) e convertila direttamente in uno schema sulla griglia.
 * **Autosalvataggio & Gestione Stato**:
@@ -32,6 +33,8 @@ Il progetto è ottimizzato per essere ospitato gratuitamente su **GitHub Pages**
 ### Installazione e uso offline
 
 Apri il sito tramite HTTPS (GitHub Pages lo fornisce automaticamente) e usa il comando **Installa app** del browser, oppure **Aggiungi alla schermata Home** su mobile. Dopo la prima visita, l'interfaccia principale è disponibile anche senza connessione.
+
+La scelta del tema viene salvata nel browser per questo indirizzo dell'app e resta disponibile tra le aperture della pagina e della PWA. Cancellando i dati del sito o utilizzando un altro browser/dispositivo, la preferenza potrebbe non essere mantenuta.
 
 Google Drive e la generazione PDF dipendono da servizi/librerie online e potrebbero non essere disponibili offline. La versione PWA si trova in `app-config.js`: incrementa `APP_VERSION` a ogni aggiornamento per creare una nuova cache e sostituire quella precedente.
 
