@@ -43,7 +43,7 @@ Google Drive e la generazione PDF dipendono da servizi/librerie online e potrebb
 ```text
 index.html            # Interfaccia utente principale e finestre modali
 app-config.js         # Versione app usata nel footer e nella cache PWA
-manifest.webmanifest  # Metadati per installazione della PWA
+manifest.json         # Metadati per installazione della PWA
 service-worker.js     # Cache offline con versione derivata da APP_VERSION
 icons/
   icon.svg            # Icona della PWA

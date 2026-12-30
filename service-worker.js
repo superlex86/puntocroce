@@ -6,7 +6,7 @@ const APP_SHELL = [
   './',
   './index.html',
   './app-config.js',
-  './manifest.webmanifest',
+  './manifest.json',
   './css/style.css',
   './js/editor.js',
   './js/image_converter.js',
@@ -16,6 +16,9 @@ const APP_SHELL = [
   './images/fiori.png',
   './images/gatto.png',
   './images/volpe.png',
+  './icons/apple-touch-icon-180.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
   './icons/icon.svg'
 ];
 
