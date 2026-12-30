@@ -18,7 +18,7 @@ Il progetto è ottimizzato per essere ospitato gratuitamente su **GitHub Pages**
 * **Personalizzazione Tela di Sfondo**: Possibilità di impostare il colore della tela (Bianco, Giallo Chiaro, Grigio, Nero).
 * **Tema chiaro o scuro**: Pulsante Sole/Luna nella barra **Strumenti**. La preferenza viene ricordata localmente anche dopo aver chiuso e riaperto la pagina o la PWA; cambia solo l'interfaccia e non modifica tela, griglia o esportazioni.
 * **Tavolozza Filati DMC**: Selezione di colori reali DMC (29 tonalità) con codici identificativi, denominazione e anteprima (swatch).
-* **Convertitore Foto-Schema**: Scegli una foto dal tuo dispositivo oppure prova uno dei quattro esempi inclusi (Casa, Fiori, Gatto e Volpe); l'immagine viene convertita direttamente in uno schema sulla griglia usando il colore DMC più vicino. Gli esempi sono disponibili anche offline dopo la prima installazione/visita.
+* **Aggiunta immagini allo schema**: Nella sezione **Azioni**, clicca **Aggiungi immagine...** e scegli una foto dal tuo dispositivo oppure uno dei quattro esempi inclusi (Casa, Fiori, Gatto e Volpe); imposta la coordinata X/Y dell'angolo in alto a sinistra e larghezza/altezza in punti, mantenendo le proporzioni. L'immagine viene convertita nei colori DMC e sovrapposta allo schema esistente: i punti sotto la parte opaca vengono sostituiti, quelli fuori dall'area restano invariati e le parti oltre il bordo vengono tagliate. Gli esempi sono disponibili anche offline dopo la prima installazione/visita.
 * **Autosalvataggio & Gestione Stato**:
   * Autosalvataggio automatico dello stato di lavoro nel `localStorage` del browser.
   * Gestione dei cambi nome dello schema e rilevamento delle modifiche non ancora esportate.

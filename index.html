@@ -98,6 +98,8 @@
     <div class="section"><label>Azioni</label>
       <button class="action-btn new" onclick="createNewSchema()">📄 Nuovo Schema</button>
       <button class="action-btn danger" onclick="clearGrid()">🧹 Svuota Schema</button>
+      <button class="action-btn" onclick="openImageConverterModal()">📷 Aggiungi immagine...</button>
+      <input type="file" id="imageLoader" accept="image/*" style="display: none;">
       <button class="action-btn secondary" onclick="exportProjectToLocal()">💾 Scarica Schema su File</button>
       <div class="file-input-wrapper">
         <button class="action-btn secondary" style="width: 100%;" onclick="document.getElementById('localProjectLoader').click()">📂 Carica Schema da File</button>
@@ -107,8 +109,6 @@
     
     <div class="section">
       <label>Importa / Esporta</label>
-      <button class="action-btn" onclick="openImageConverterModal()">📷 Converti Foto in Schema...</button>
-      <input type="file" id="imageLoader" accept="image/*" style="display: none;">
       <button class="action-btn" onclick="exportPNG()">🖼️ Esporta Schema come immagine</button>
       <button class="action-btn" onclick="exportPDF()">📄 Esporta Schema come PDF</button>
     </div>
@@ -118,54 +118,60 @@
     </div>
   </aside>
 
-  <!-- Modal Informativa per Conversione Foto -->
-  <div id="imageConverterModal" class="modal" style="display: none;">
+  <div id="imageConverterModal" class="modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="imageConverterTitle">
     <div class="modal-content image-converter-modal">
       <div class="modal-header">
-        <h2>📷 Converti Foto in Schema Punto Croce</h2>
-        <button class="modal-close" onclick="closeImageConverterModal()">✕</button>
+        <h2 id="imageConverterTitle">📷 Aggiungi immagine allo schema</h2>
+        <button class="modal-close" onclick="closeImageConverterModal()" aria-label="Chiudi">✕</button>
       </div>
       <div class="modal-body">
-        <p><strong>⚠️ Limitazioni della Conversione:</strong></p>
-        <ul>
-          <li>La conversione usa <strong>solo 29 colori DMC</strong> disponibili nella palette</li>
-          <li>L'immagine sarà <strong>posterizzata</strong> (riduzione di colori)</li>
-          <li>La risoluzione dello schema dipende dalla <strong>dimensione della griglia</strong></li>
-        </ul>
-        <p><strong>💡 Per Migliori Risultati:</strong></p>
-        <ul>
-          <li>Aumenta le <strong>dimensioni della griglia</strong> (es. da 50×50 a 100×100) prima di convertire</li>
-          <li>Usa <strong>immagini semplici</strong> con pochi colori ben definiti</li>
-          <li>Evita foto sfumate o con molte sfumature di colore</li>
-        </ul>
-        <div class="image-converter-options">
-          <h3>Scegli una foto</h3>
-          <button class="image-source-btn" type="button" onclick="proceedWithImageConversion()">
+        <div id="imageSourceStep" class="image-converter-options">
+          <p>L'immagine verrà aggiunta allo schema esistente usando i 29 colori DMC disponibili. Scegli una foto:</p>
+          <button class="image-source-btn" type="button" onclick="proceedWithImageSelection()">
             <span aria-hidden="true">📁</span>
             <span><strong>Scegli dal computer</strong><small>Seleziona una foto dal tuo dispositivo</small></span>
           </button>
           <h3 class="image-examples-heading">Oppure prova un esempio</h3>
           <div class="image-examples-grid">
-            <button class="image-example-btn" type="button" onclick="convertExampleImage('images/casa.png')" aria-label="Converti l'esempio Casa">
+            <button class="image-example-btn" type="button" onclick="selectExampleImage('images/casa.png', 'Casa')" aria-label="Scegli l'esempio Casa">
               <img src="images/casa.png" alt="">
               <span>Casa</span>
             </button>
-            <button class="image-example-btn" type="button" onclick="convertExampleImage('images/fiori.png')" aria-label="Converti l'esempio Fiori">
+            <button class="image-example-btn" type="button" onclick="selectExampleImage('images/fiori.png', 'Fiori')" aria-label="Scegli l'esempio Fiori">
               <img src="images/fiori.png" alt="">
               <span>Fiori</span>
             </button>
-            <button class="image-example-btn" type="button" onclick="convertExampleImage('images/gatto.png')" aria-label="Converti l'esempio Gatto">
+            <button class="image-example-btn" type="button" onclick="selectExampleImage('images/gatto.png', 'Gatto')" aria-label="Scegli l'esempio Gatto">
               <img src="images/gatto.png" alt="">
               <span>Gatto</span>
             </button>
-            <button class="image-example-btn" type="button" onclick="convertExampleImage('images/volpe.png')" aria-label="Converti l'esempio Volpe">
+            <button class="image-example-btn" type="button" onclick="selectExampleImage('images/volpe.png', 'Volpe')" aria-label="Scegli l'esempio Volpe">
               <img src="images/volpe.png" alt="">
               <span>Volpe</span>
             </button>
           </div>
         </div>
+        <div id="imagePlacementStep" class="image-placement-step" style="display: none;">
+          <div class="image-placement-preview">
+            <img id="imagePlacementPreview" alt="Anteprima dell'immagine scelta">
+            <span id="imagePlacementName"></span>
+          </div>
+          <p>Imposta la posizione dell'angolo in alto a sinistra e le dimensioni in punti. L'immagine manterrà le proprie proporzioni; la parte oltre la griglia verrà tagliata.</p>
+          <div class="image-placement-fields">
+            <label for="imagePositionX">X (colonna, da 1)</label>
+            <input id="imagePositionX" type="number" min="1" value="1" step="1">
+            <label for="imagePositionY">Y (riga, da 1)</label>
+            <input id="imagePositionY" type="number" min="1" value="1" step="1">
+            <label for="imageWidth">Larghezza (punti)</label>
+            <input id="imageWidth" type="number" min="1" max="10000" value="1" step="1" oninput="updateImageHeightFromWidth()">
+            <label for="imageHeight">Altezza (punti)</label>
+            <input id="imageHeight" type="number" min="1" max="10000" value="1" step="1" oninput="updateImageWidthFromHeight()">
+          </div>
+        </div>
       </div>
       <div class="modal-footer">
+        <button id="imagePlacementBackBtn" class="action-btn secondary" style="display: none;" onclick="returnToImageSelection()">Indietro</button>
+        <button id="addImageBtn" class="action-btn" style="display: none;" onclick="addSelectedImageToGrid()">Aggiungi allo schema</button>
         <button class="action-btn secondary" onclick="closeImageConverterModal()">Chiudi</button>
       </div>
     </div>
@@ -243,7 +249,7 @@
           <li><strong>Autosalvataggio:</strong> Le modifiche vengono salvate continuamente nel browser per evitare perdite accidentali di dati.</li>
           <li><strong>Scarica / Carica (.json):</strong> Salva o riapri il file di progetto per continuare il lavoro su qualsiasi dispositivo.</li>
           <li><strong>Esporta PNG & PDF:</strong> Scarica l'immagine (.png) o genera un documento stampabile A4 (.pdf) completo di schema e legenda dei colori DMC con il conteggio dei punti totali.</li>
-          <li><strong>Converti Foto:</strong> Carica un'immagine dal dispositivo per trasformarla in uno schema punto croce.</li>
+          <li><strong>Aggiungi immagine...:</strong> Nella sezione <em>Azioni</em>, scegli una foto dal dispositivo o un esempio, poi imposta la posizione X/Y e le dimensioni in punti (proporzionali) per aggiungerla allo schema senza cambiare la griglia. I punti coperti vengono sostituiti e la parte fuori dalla griglia viene tagliata.</li>
         </ul>
       </div>
       <div class="modal-footer">

@@ -580,19 +580,24 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// Funzioni per la modal di conversione foto
+// Funzioni per la modal di aggiunta immagine
 function openImageConverterModal() {
   const modal = document.getElementById('imageConverterModal');
-  if (modal) modal.style.display = 'flex';
+  if (modal) {
+    resetImageConverter();
+    modal.style.display = 'flex';
+  }
 }
 
 function closeImageConverterModal() {
   const modal = document.getElementById('imageConverterModal');
-  if (modal) modal.style.display = 'none';
+  if (modal) {
+    modal.style.display = 'none';
+    resetImageConverter();
+  }
 }
 
-function proceedWithImageConversion() {
-  closeImageConverterModal();
+function proceedWithImageSelection() {
   const fileInput = document.getElementById('imageLoader');
   if (fileInput) fileInput.click();
 }
