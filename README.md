@@ -15,9 +15,10 @@ Il progetto è ottimizzato per essere ospitato gratuitamente su **GitHub Pages**
 * **Modalità di Visualizzazione Punti**:
   * **Quadratini pieni**: Anteprima a blocchi di colore pulita e uniforme.
   * **Croci colorate**: Visualizzazione realistica a crocette (spessore di linea a 3px e tratti arrotondati).
+* **Modalità di modifica dello schema**: la barra flottante in basso a destra, a sinistra dei controlli zoom, offre **Aggiungi**, **Rimuovi** e **Seleziona**. In Seleziona, tocchi/click aggiungono o deselezionano singole celle e il trascinamento seleziona un rettangolo; **Riempi** applica il colore DMC attivo (sostituendo quelli presenti), mentre **Svuota** rimuove i punti selezionati. La selezione è temporanea e non compare nei file esportati.
 * **Personalizzazione Tela di Sfondo**: Possibilità di impostare il colore della tela (Bianco, Giallo Chiaro, Grigio, Nero).
 * **Tema chiaro o scuro**: Pulsante Sole/Luna nella barra **Strumenti**. La preferenza viene ricordata localmente anche dopo aver chiuso e riaperto la pagina o la PWA; cambia solo l'interfaccia e non modifica tela, griglia o esportazioni.
-* **Tavolozza Filati DMC**: Selezione di colori reali DMC (29 tonalità) con codici identificativi, denominazione e anteprima (swatch).
+* **Tavolozza Filati DMC**: il pulsante compatto con il campione colore, accanto a **Aggiungi**, apre il menu con 29 tonalità DMC, codici identificativi e denominazioni; il campione mostra il colore attivo.
 * **Aggiunta immagini allo schema**: Nella sezione **Azioni**, clicca **Aggiungi immagine...** e scegli una foto dal tuo dispositivo oppure uno dei quattro esempi inclusi (Casa, Fiori, Gatto e Volpe); imposta la coordinata X/Y dell'angolo in alto a sinistra e larghezza/altezza in punti, mantenendo le proporzioni. L'immagine viene convertita nei colori DMC e sovrapposta allo schema esistente: i punti sotto la parte opaca vengono sostituiti, quelli fuori dall'area restano invariati e le parti oltre il bordo vengono tagliate. Gli esempi sono disponibili anche offline dopo la prima installazione/visita.
 * **Autosalvataggio & Gestione Stato**:
   * Autosalvataggio automatico dello stato di lavoro nel `localStorage` del browser.

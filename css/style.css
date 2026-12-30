@@ -306,6 +306,131 @@ input[type="file"] {
   -webkit-overflow-scrolling: touch;
 }
 
+#editingToolbar {
+  position: fixed;
+  right: 134px;
+  bottom: 36px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 3px 4px;
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ui-surface) 94%, transparent);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+.mode-controls {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.toolbar-color-picker {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 32px;
+  padding: 3px;
+  border: 1px solid var(--ui-input-border);
+  border-radius: 6px;
+  background: var(--ui-surface);
+  cursor: pointer;
+}
+
+.toolbar-color-picker .swatch-preview {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+}
+
+.toolbar-color-select {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.toolbar-color-picker:focus-within {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+#selectionActions {
+  position: absolute;
+  right: -134px;
+  bottom: calc(100% + 8px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: calc(100vw - 16px);
+  padding: 6px;
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  background: var(--ui-surface);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+#selectionActions[hidden] {
+  display: none;
+}
+
+.mode-btn {
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--ui-input-border);
+  border-radius: 6px;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mode-btn:hover {
+  background: var(--ui-hover);
+}
+
+.mode-btn.active {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #fff;
+}
+
+.mode-btn:focus-visible,
+#selectionActions button:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+#selectionActions .action-btn {
+  min-height: 32px;
+}
+
+#selectionActions .action-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+#selectionStatus {
+  align-self: center;
+  padding: 0 4px;
+  color: var(--ui-text-muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
 #canvasWrapper {
   min-width: 100%;
   min-height: 100%;
@@ -327,6 +452,11 @@ canvas {
   cursor: crosshair; 
   display: block; 
   image-rendering: pixelated;
+}
+
+canvas.select-mode {
+  touch-action: none;
+  cursor: cell;
 }
 
 .zoom-controls { 
@@ -638,6 +768,45 @@ a {
 .image-example-btn:focus-visible {
   outline: 3px solid #60a5fa;
   outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+  #editingToolbar {
+    right: 134px;
+    bottom: 36px;
+    gap: 4px;
+    padding: 3px;
+  }
+
+  #selectionActions {
+    gap: 4px;
+    right: -134px;
+    width: calc(100vw - 16px);
+  }
+
+  .mode-controls {
+    gap: 4px;
+  }
+
+  .toolbar-color-picker {
+    width: 32px;
+    padding: 3px;
+  }
+
+  .mode-btn {
+    width: 32px;
+    padding: 4px;
+  }
+
+  .mode-label {
+    display: none;
+  }
+
+  #selectionActions .action-btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+  }
 }
 
 @media (max-width: 480px) {

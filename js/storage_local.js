@@ -14,7 +14,12 @@ function exportPNG() {
   exportCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
 
   // Copia la visualizzazione corrente, inclusi stile e sfondo
-  exportCtx.drawImage(canvas, 0, 0);
+  drawGrid(false);
+  try {
+    exportCtx.drawImage(canvas, 0, 0);
+  } finally {
+    drawGrid();
+  }
 
   // 3. Scarica l'immagine
   const link = document.createElement('a');
@@ -60,7 +65,12 @@ function exportPDF() {
 
   exportCtx.fillStyle = canvasBackgroundColor;
   exportCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
-  exportCtx.drawImage(canvas, 0, 0);
+  drawGrid(false);
+  try {
+    exportCtx.drawImage(canvas, 0, 0);
+  } finally {
+    drawGrid();
+  }
 
   const imgData = exportCanvas.toDataURL('image/png');
 
@@ -226,6 +236,7 @@ function importProjectFromLocal(event) {
       const data = projectData.gridData || projectData.grid;
 
       if (w && h && data) {
+        clearSelection();
         gridWidth = w;
         gridHeight = h;
         gridData = data;

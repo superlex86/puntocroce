@@ -5,7 +5,10 @@ let currentZoom = 1;
 let selectedColor = '#000000';
 let canvasBackgroundColor = '#FFFFFF';
 let renderStyle = 'square';
+let editMode = 'add';
 let gridData = {};
+const selectedCells = new Set();
+let selectionDrag = null;
 
 const AUTOSAVE_KEY = 'punto_croce_autosave';
 const THEME_KEY = 'punto_croce_theme';
@@ -120,6 +123,7 @@ async function exportBeforeNewSchema() {
 
 function proceedWithNewSchema() {
   closeNewSchemaModal();
+  clearSelection();
   gridWidth = 30;
   gridHeight = 30;
   cellSize = 15;
@@ -330,7 +334,7 @@ function initCanvas() {
   resetZoomFit();
 }
 
-function drawGrid() {
+function drawGrid(includeSelection = true) {
   const gridPixelWidth = gridWidth * cellSize;
   const gridPixelHeight = gridHeight * cellSize;
 
@@ -385,6 +389,8 @@ function drawGrid() {
     ctx.lineTo(RULER_SIZE + gridPixelWidth, posY);
     ctx.stroke();
   }
+
+  if (includeSelection) drawSelectionOverlay();
 
   // 4. Disegno fascia dei 4 righelli (Alto, Basso, Sinistra, Destra)
   ctx.fillStyle = '#e2e8f0';
@@ -462,6 +468,114 @@ function drawGrid() {
   ctx.strokeRect(canvas.width - RULER_SIZE, canvas.height - RULER_SIZE, RULER_SIZE, RULER_SIZE);
 }
 
+function drawSelectionOverlay() {
+  ctx.fillStyle = 'rgba(37, 99, 235, 0.32)';
+  ctx.strokeStyle = '#f59e0b';
+  ctx.lineWidth = 2;
+  for (const key of selectedCells) {
+    const [x, y] = key.split(',').map(Number);
+    const cellX = RULER_SIZE + (x * cellSize);
+    const cellY = RULER_SIZE + (y * cellSize);
+    ctx.fillRect(cellX, cellY, cellSize, cellSize);
+    ctx.strokeRect(cellX + 1, cellY + 1, cellSize - 2, cellSize - 2);
+  }
+
+  if (selectionDrag && selectionDrag.currentCell) {
+    const { startCell, currentCell } = selectionDrag;
+    const left = RULER_SIZE + (Math.min(startCell.x, currentCell.x) * cellSize);
+    const top = RULER_SIZE + (Math.min(startCell.y, currentCell.y) * cellSize);
+    const width = (Math.abs(startCell.x - currentCell.x) + 1) * cellSize;
+    const height = (Math.abs(startCell.y - currentCell.y) + 1) * cellSize;
+    ctx.fillRect(left, top, width, height);
+    ctx.strokeRect(left + 1, top + 1, width - 2, height - 2);
+  }
+}
+
+function updateEditingModeUI() {
+  document.querySelectorAll('[data-edit-mode]').forEach((button) => {
+    const isActive = button.dataset.editMode === editMode;
+    button.classList.toggle('active', isActive);
+    button.setAttribute('aria-pressed', String(isActive));
+  });
+
+  const selectionActions = document.getElementById('selectionActions');
+  if (selectionActions) selectionActions.hidden = editMode !== 'select';
+  canvas.classList.toggle('select-mode', editMode === 'select');
+  updateSelectionUI();
+}
+
+function updateSelectionUI() {
+  const selectionCount = selectedCells.size;
+  const applyButton = document.getElementById('applySelectionBtn');
+  const removeButton = document.getElementById('removeSelectionBtn');
+  const selectionStatus = document.getElementById('selectionStatus');
+  if (applyButton) applyButton.disabled = selectionCount === 0;
+  if (removeButton) removeButton.disabled = selectionCount === 0;
+  if (selectionStatus) {
+    selectionStatus.textContent = `${selectionCount} ${selectionCount === 1 ? 'cella selezionata' : 'celle selezionate'}`;
+  }
+}
+
+function setEditMode(mode) {
+  if (!['add', 'remove', 'select'].includes(mode)) return;
+  if (mode !== 'select') clearSelection();
+  editMode = mode;
+  updateEditingModeUI();
+  drawGrid();
+}
+
+function clearSelection() {
+  selectedCells.clear();
+  selectionDrag = null;
+  updateSelectionUI();
+}
+
+function getGridCellAtPointer(event, clampToGrid = false) {
+  const rect = canvas.getBoundingClientRect();
+  const style = getComputedStyle(canvas);
+  const borderLeft = parseFloat(style.borderLeftWidth) || 0;
+  const borderRight = parseFloat(style.borderRightWidth) || 0;
+  const borderTop = parseFloat(style.borderTopWidth) || 0;
+  const borderBottom = parseFloat(style.borderBottomWidth) || 0;
+  const contentWidth = rect.width - borderLeft - borderRight;
+  const contentHeight = rect.height - borderTop - borderBottom;
+  if (contentWidth <= 0 || contentHeight <= 0) return null;
+  const canvasX = (event.clientX - rect.left - borderLeft) * canvas.width / contentWidth;
+  const canvasY = (event.clientY - rect.top - borderTop) * canvas.height / contentHeight;
+  let x = Math.floor((canvasX - RULER_SIZE) / cellSize);
+  let y = Math.floor((canvasY - RULER_SIZE) / cellSize);
+
+  if (clampToGrid) {
+    x = Math.max(0, Math.min(gridWidth - 1, x));
+    y = Math.max(0, Math.min(gridHeight - 1, y));
+    return { x, y };
+  }
+
+  if (x < 0 || x >= gridWidth || y < 0 || y >= gridHeight) return null;
+  return { x, y };
+}
+
+function addSelectionRectangle(startCell, endCell) {
+  for (let x = Math.min(startCell.x, endCell.x); x <= Math.max(startCell.x, endCell.x); x++) {
+    for (let y = Math.min(startCell.y, endCell.y); y <= Math.max(startCell.y, endCell.y); y++) {
+      selectedCells.add(`${x},${y}`);
+    }
+  }
+}
+
+function applySelection(action) {
+  if (selectedCells.size === 0) return;
+
+  for (const key of selectedCells) {
+    if (action === 'add') gridData[key] = selectedColor;
+    else delete gridData[key];
+  }
+
+  clearSelection();
+  drawGrid();
+  autoSaveToLocalStorage();
+}
+
 function changeZoom(delta) {
   currentZoom = Math.min(Math.max(0.2, currentZoom + delta), 3.0);
   applyZoom();
@@ -499,6 +613,7 @@ function resizeGridFromInput() {
   const w = parseInt(document.getElementById('gridWidthInput').value);
   const h = parseInt(document.getElementById('gridHeightInput').value);
   if (w >= 10 && h >= 10 && w <= 200 && h <= 200 && (w * h) <= 10000) {
+    clearSelection();
     gridWidth = w;
     gridHeight = h;
     initCanvas();
@@ -510,6 +625,7 @@ function resizeGridFromInput() {
 
 function clearGrid() {
   if (confirm('Sei sicuro di voler svuotare l\'intera griglia?')) {
+    clearSelection();
     gridData = {};
     localStorage.removeItem(AUTOSAVE_KEY);
     isDirty = false;
@@ -535,20 +651,78 @@ document.getElementById('schemaNameInput').addEventListener('change', (e) => {
   updateSchemaName(e.target.value);
 });
 
-canvas.addEventListener('click', (e) => {
-  const rect = canvas.getBoundingClientRect();
-  const clickX = e.clientX - rect.left;
-  const clickY = e.clientY - rect.top;
+document.querySelectorAll('[data-edit-mode]').forEach((button) => {
+  button.addEventListener('click', () => setEditMode(button.dataset.editMode));
+});
 
-  // Sottraiamo il margine del righello scalato con lo zoom
-  const x = Math.floor((clickX - (RULER_SIZE * currentZoom)) / (cellSize * currentZoom));
-  const y = Math.floor((clickY - (RULER_SIZE * currentZoom)) / (cellSize * currentZoom));
+document.getElementById('applySelectionBtn').addEventListener('click', () => applySelection('add'));
+document.getElementById('removeSelectionBtn').addEventListener('click', () => applySelection('remove'));
 
-  if (x >= 0 && x < gridWidth && y >= 0 && y < gridHeight) {
-    gridData[`${x},${y}`] = selectedColor;
-    drawGrid();
-    autoSaveToLocalStorage();
+canvas.addEventListener('pointerdown', (event) => {
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
+  if (editMode !== 'select') return;
+  const cell = getGridCellAtPointer(event);
+  if (!cell) return;
+
+  selectionDrag = {
+    pointerId: event.pointerId,
+    startCell: cell,
+    currentCell: cell,
+    startX: event.clientX,
+    startY: event.clientY
+  };
+  canvas.setPointerCapture(event.pointerId);
+  drawGrid();
+});
+
+canvas.addEventListener('click', (event) => {
+  if (editMode === 'select') return;
+  const cell = getGridCellAtPointer(event);
+  if (!cell) return;
+
+  const key = `${cell.x},${cell.y}`;
+  if (editMode === 'add') {
+    gridData[key] = selectedColor;
+  } else if (Object.prototype.hasOwnProperty.call(gridData, key)) {
+    delete gridData[key];
+  } else {
+    return;
   }
+
+  drawGrid();
+  autoSaveToLocalStorage();
+});
+
+canvas.addEventListener('pointermove', (event) => {
+  if (!selectionDrag || selectionDrag.pointerId !== event.pointerId) return;
+  const currentCell = getGridCellAtPointer(event, true);
+  if (currentCell.x === selectionDrag.currentCell.x && currentCell.y === selectionDrag.currentCell.y) return;
+  selectionDrag.currentCell = currentCell;
+  drawGrid();
+});
+
+canvas.addEventListener('pointerup', (event) => {
+  if (!selectionDrag || selectionDrag.pointerId !== event.pointerId) return;
+  const drag = selectionDrag;
+  drag.currentCell = getGridCellAtPointer(event, true);
+  selectionDrag = null;
+
+  if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 8) {
+    const key = `${drag.startCell.x},${drag.startCell.y}`;
+    if (selectedCells.has(key)) selectedCells.delete(key);
+    else selectedCells.add(key);
+  } else {
+    addSelectionRectangle(drag.startCell, drag.currentCell);
+  }
+
+  updateSelectionUI();
+  drawGrid();
+});
+
+canvas.addEventListener('pointercancel', (event) => {
+  if (!selectionDrag || selectionDrag.pointerId !== event.pointerId) return;
+  selectionDrag = null;
+  drawGrid();
 });
 
 window.addEventListener('beforeunload', (e) => {
@@ -569,6 +743,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (bgSwatch) bgSwatch.style.backgroundColor = canvasBackgroundColor;
     canvas.width = (gridWidth * cellSize) + (RULER_SIZE * 2);
     canvas.height = (gridHeight * cellSize) + (RULER_SIZE * 2);
+    updateEditingModeUI();
     drawGrid();
     resetZoomFit();
   } else {

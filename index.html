@@ -87,14 +87,6 @@
       </select>
     </div>
     
-    <div class="section">
-      <label for="dmcSelect">Seleziona Filato DMC</label>
-      <div class="color-select-wrapper">
-        <span id="selectedSwatch" class="swatch-preview"></span>
-        <select id="dmcSelect" class="dmc-dropdown" onchange="onColorSelectChange(this.value)"></select>
-      </div>
-    </div>    
-    
     <div class="section"><label>Azioni</label>
       <button class="action-btn new" onclick="createNewSchema()">📄 Nuovo Schema</button>
       <button class="action-btn danger" onclick="clearGrid()">🧹 Svuota Schema</button>
@@ -178,6 +170,22 @@
   </div>
 
   <main id="workspace">
+    <div id="editingToolbar">
+      <div class="mode-controls" role="group" aria-label="Colore DMC e modalità di modifica">
+        <div class="color-select-wrapper toolbar-color-picker">
+          <span id="selectedSwatch" class="swatch-preview" aria-hidden="true"></span>
+          <select id="dmcSelect" class="dmc-dropdown toolbar-color-select" aria-label="Seleziona Filato DMC" title="Seleziona Filato DMC" onchange="onColorSelectChange(this.value)"></select>
+        </div>
+        <button class="mode-btn active" type="button" data-edit-mode="add" aria-label="Modalità Aggiungi" aria-pressed="true" title="Aggiungi punti"><span aria-hidden="true">✏️</span><span class="mode-label"> Aggiungi</span></button>
+        <button class="mode-btn" type="button" data-edit-mode="remove" aria-label="Modalità Rimuovi" aria-pressed="false" title="Rimuovi punti"><span aria-hidden="true">🧽</span><span class="mode-label"> Rimuovi</span></button>
+        <button class="mode-btn" type="button" data-edit-mode="select" aria-label="Modalità Seleziona" aria-pressed="false" title="Seleziona celle o un'area"><span aria-hidden="true">▦</span><span class="mode-label"> Seleziona</span></button>
+      </div>
+      <div id="selectionActions" hidden>
+        <button id="applySelectionBtn" class="action-btn" type="button" disabled>✏️ Riempi</button>
+        <button id="removeSelectionBtn" class="action-btn danger" type="button" disabled>🧽 Svuota</button>
+        <span id="selectionStatus" role="status" aria-live="polite">0 celle selezionate</span>
+      </div>
+    </div>
     <div class="zoom-controls">
       <button class="zoom-btn" onclick="changeZoom(0.1)">+</button>
       <button class="zoom-btn" onclick="resetZoomFit()">&#9974;</button>
@@ -223,7 +231,7 @@
 
         <p><strong>📌 Barra Superiore (Header)</strong></p>
         <ul>
-          <li><strong>Pulsante Strumenti (☰):</strong> Apre o chiude il pannello laterale contenente le impostazioni, la tavolozza e le opzioni di salvataggio.</li>
+          <li><strong>Pulsante Strumenti (☰):</strong> Apre o chiude il pannello laterale contenente le impostazioni e le opzioni di salvataggio.</li>
           <li><strong>Nome dello Schema:</strong> Campo di testo modificabile. Puoi cliccare per rinominare il progetto in qualsiasi momento (es. "Rosa Rossa"). Il nuovo nome verrà usato per i file scaricati (.json, .png, .pdf).</li>
           <li><strong>Stato del Progetto:</strong> Mostra in tempo reale lo stato del lavoro (es. <em>Autosalvataggio pagina aggiornato</em> o avvisi relativi all'esportazione).</li>
         </ul>
@@ -234,12 +242,12 @@
           <li><strong>Dimensione Griglia:</strong> Imposta larghezza e altezza in punti (fino a un massimo di 10.000 punti totali) e clicca <em>Applica</em>.</li>
           <li><strong>Colore Tela:</strong> Scegli il colore di sfondo della tela (Bianco, Giallo Chiaro, Grigio o Nero).</li>
           <li><strong>Stile Visualizzazione Punti:</strong> Alterna la resa visiva tra <em>Quadratini pieni</em> e <em>Croci colorate</em>.</li>
-          <li><strong>Seleziona Filato DMC:</strong> Scegli il colore attivo tra le 29 tonalità DMC disponibili.</li>
         </ul>
 
         <p><strong>🎨 Area di Lavoro & Disegno</strong></p>
         <ul>
-          <li><strong>Disegnare:</strong> Clicca o tocca una cella della griglia per applicare il colore selezionato.</li>
+          <li><strong>Filato DMC:</strong> Nella barra flottante in basso a destra, a sinistra dei controlli zoom, tocca il campione accanto a <em>Aggiungi</em> per aprire il menu e scegliere tra le 29 tonalità disponibili; il campione mostra il colore attivo.</li>
+          <li><strong>Modalità di modifica:</strong> <em>Aggiungi</em> applica il colore DMC selezionato alla cella; <em>Rimuovi</em> cancella la cella. In <em>Seleziona</em>, clicca o tocca più celle per aggiungerle/toglierle dalla selezione oppure trascina per selezionare un rettangolo. I comandi <em>Riempi</em> e <em>Svuota</em> compaiono sopra la barra: il primo applica il colore attivo sostituendo quelli presenti, il secondo rimuove i punti selezionati.</li>
           <li><strong>Righelli:</strong> Posizionati sui 4 bordi dell'area di lavoro per contare facilmente le celle (con indicatori ogni 5 e 10 punti).</li>
           <li><strong>Zoom & Vista:</strong> Usa i pulsanti <code>+</code> e <code>-</code> per ingrandire/rimpicciolire, oppure il tasto centrale <code>⌕</code> per adattare automaticamente lo schema allo schermo.</li>
         </ul>
