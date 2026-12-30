@@ -1,11 +1,11 @@
-importScripts('./app-config.js');
-
 const CACHE_PREFIX = 'puntocroce-';
 const CACHE_NAME = `${CACHE_PREFIX}v${APP_VERSION}`;
 const APP_SHELL = [
   './',
   './index.html',
   './app-config.js',
+  './sw.js',
+  './js/sw.js',
   './manifest.json',
   './css/style.css',
   './js/editor.js',

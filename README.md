@@ -44,12 +44,13 @@ Google Drive e la generazione PDF dipendono da servizi/librerie online e potrebb
 index.html            # Interfaccia utente principale e finestre modali
 app-config.js         # Versione app usata nel footer e nella cache PWA
 manifest.json         # Metadati per installazione della PWA
-service-worker.js     # Cache offline con versione derivata da APP_VERSION
+sw.js                 # Wrapper per il service worker
 icons/
   icon.svg            # Icona della PWA
 css/
   style.css           # Stili UI, layout responsive, righelli e modali
 js/
+  sw.js               # Cache offline con versione derivata da APP_VERSION
   editor.js           # Gestione Canvas, righelli, zoom, stili di resa e autosave
   image_converter.js  # Algoritmo di conversione da immagine a schema DMC
   storage_local.js    # Import/Export file .json, esportazione PNG e PDF con legenda
